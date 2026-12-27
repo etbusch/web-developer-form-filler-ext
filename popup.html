@@ -15,6 +15,7 @@
         body { width: 400px; color: #000; font: 12px/20px Helvetica,arial,sans-serif; padding: 10px; margin: 0; text-align: center; }
         .clicked { background-color: #9BCFFF!important; }
         div.btn-group.open {margin-bottom: 235px;}
+        #setNameFilter { margin-top: 10px; }
         table#sets { margin-bottom: 0;margin-top: 10px;margin-right: 60px;min-width: 300px; }
         table#sets tbody tr { cursor: pointer; }
         table#sets thead tr { cursor: default; }
@@ -42,7 +43,7 @@
             <!--<button type="button" id="check" class="btn"><i class="icon-eye-open"></i></button>-->
             <button type="button" id="store" class="btn btn-default"><i class="fas fa-arrow-down"></i> Save form</button>
             <button type="button" id="import" title="Import JSON of a saved form" class="btn btn-default"><i class="fas fa-plus"></i></button>
-            <button type="button" title="Clear all sets for current URL" id="clearall" class="btn btn-default"><i class="fas fa-trash-alt"></i> Clear Sets</button>
+            <button type="button" title="Clear all sets for current URL" id="clearall" class="btn btn-default" disabled><i class="fas fa-trash-alt"></i> Clear Sets</button>
             <button class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <i class="fas fa-cog"></i> <span class="caret"></span>
             </button>
@@ -58,6 +59,12 @@
 				<li><a href="#" class="donatelink">Donate</a></li>
                 <li><a href="#" id="cleareverything">Clear all Extension Data</a></li>
 			</ul>
+        </div>
+
+        <input type="search" id="setNameFilter" class="form-control input-sm" style="display: none;"
+               placeholder="Filter sets by name" aria-label="Filter sets by name" aria-controls="sets" autocomplete="off" />
+        <div id="noNameMatches" role="status" style="display: none;">
+            <h6>No matching set names</h6>
         </div>
 
         <div class="text-center" id="nosets" style="display: none;">

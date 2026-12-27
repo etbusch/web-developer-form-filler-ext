@@ -21,26 +21,40 @@ function refreshSetsList(url) {
                 }
             }
         }
-        let sets = response;
-        if (Object.keys(sets).length !== 0) {
-            $('#sets').show();
-            $('#nosets').hide();
-            $('#clearall').removeClass('disabled');
-        } else {
-            $('#sets').hide();
-            $('#nosets').show();
-            //$('#nosets_url').text(url);
-            $('#clearall').addClass('disabled');
-            return;
-        }
-        
-        renderSets(sets);
-        
+        renderSets(response);
         if (table.hasClass('allsets')) {
-            $('#clearall').addClass('disabled');
-            renderAdditionalInfo(sets);
-        } 
+            renderAdditionalInfo(response);
+        }
+        filterSetNames();
     }, error => console.log(`Error: ${error}`))
+}
+
+function filterSetNames() {
+    var table = $('#sets');
+    var rows = table.find('tbody tr');
+    var filter = $('#setNameFilter');
+    var query = filter.val().trim().toLowerCase();
+    var matches = 0;
+
+    rows.each(function () {
+        var cell = $(this).find('td.setName');
+        var name = cell.find('input').val() || cell.text();
+        this.hidden = name.toLowerCase().indexOf(query) === -1;
+        if (!this.hidden) {
+            matches++;
+        }
+    });
+
+    if (!rows.length) {
+        filter.val('');
+    }
+    filter.toggle(rows.length > 0);
+    table.toggle(matches > 0);
+    $('#nosets').toggle(!rows.length);
+    $('#noNameMatches').toggle(rows.length > 0 && !matches);
+
+    // Clear Sets applies to the whole URL, including rows hidden by a search.
+    $('#clearall').prop('disabled', !rows.length || table.hasClass('allsets') || query !== '');
 }
 
 function renderSets(sets) {
@@ -130,13 +144,14 @@ function getRandomStorageId() {
     return Date.now();
 }
 
-chrome.tabs.query({ 'active': true, 'currentWindow': true }, function (tab) {
-    tab_url = tab[0].url;
-    refreshSetsList(tab_url);
-});
-
 $(document).ready(function () {
     setCurrentFilter();
+    $('#setNameFilter').on('input', filterSetNames);
+
+    chrome.tabs.query({ 'active': true, 'currentWindow': true }, function (tab) {
+        tab_url = tab[0].url;
+        refreshSetsList(tab_url);
+    });
     
 	$('.donatelink').click(function () {
 		$('#donate').toggle();
@@ -148,6 +163,7 @@ $(document).ready(function () {
     
     $("#viewSets").click(function () {
         $('#sets').addClass('allsets');
+        $('#clearall').prop('disabled', true);
         refreshSetsList();
     });
 
@@ -191,7 +207,7 @@ $(document).ready(function () {
     });
 
     $("#clearall").click(function () {
-        if ($(this).hasClass("disabled")) {
+        if (this.disabled) {
             return;
         }
 
@@ -373,6 +389,7 @@ $(document).ready(function () {
             var td = textbox.parents('td');
             saveValue(tr, 'name', value);
             td.text(value);
+            filterSetNames();
         } else {
             saveValue(tr, 'name', value);
         }
